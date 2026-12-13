@@ -29,7 +29,7 @@ function M.open(buf, opts)
   M.close()
   local width = opts.width
   local height = opts.height
-  local win = vim.api.nvim_open_win(buf, true, {
+  local config = {
     relative = "editor",
     width = width,
     height = height,
@@ -37,11 +37,17 @@ function M.open(buf, opts)
     col = math.max(0, math.floor((vim.o.columns - width) / 2)),
     style = "minimal",
     border = "double",
-    title = opts.title and (" " .. opts.title .. " ") or nil,
-    title_pos = "center",
-    footer = opts.footer and (" " .. opts.footer .. " ") or nil,
-    footer_pos = "center",
-  })
+  }
+  -- Neovim rejects title_pos/footer_pos unless the title/footer text is set too.
+  if opts.title then
+    config.title = " " .. opts.title .. " "
+    config.title_pos = "center"
+  end
+  if opts.footer then
+    config.footer = " " .. opts.footer .. " "
+    config.footer_pos = "center"
+  end
+  local win = vim.api.nvim_open_win(buf, true, config)
   vim.wo[win].wrap = false
   vim.wo[win].cursorline = false
   current_win = win
