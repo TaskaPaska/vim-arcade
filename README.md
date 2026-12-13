@@ -112,3 +112,45 @@ Then build it stage by stage. **Play each level you add**, that's how you learn.
 
 Later (once the basics work): add the level-designer agent, the headless
 verifier, and the adaptive "find my weak spots" loop.
+
+---
+
+## 7. Playing Vim Arcade
+
+Start Neovim with the plugin loaded (from this folder):
+
+```bash
+nvim --cmd "set rtp+=."
+```
+
+Or load it every time: put this line in `~/.config/nvim/init.lua`:
+
+```lua
+vim.opt.rtp:prepend(vim.fn.expand("~/PycharmProjects/vim-arcade"))
+```
+
+Then:
+
+| Command | Does |
+|---|---|
+| `:VimArcade` | title screen (Continue picks up where you left off) |
+| `:VimArcade 3-2` | jump straight to a level |
+| `:VimArcade cheatsheet` | every key the game teaches, plus what to learn next |
+| `:VimArcade reset` | forget all progress |
+
+Inside a level: `:q` leaves, `F5` restarts. Every key you press is counted.
+Clear a level for ✓, match **par** (the fewest keys) for ★. After each level
+you see the par solution, so you learn the efficient way.
+
+**11 worlds, 44 levels**: the 10 stages from section 4, plus a final
+**Power Tools** world (`:%s`, `J`, `gU`, `%`, macros) and a graduation exam
+on a real file.
+
+### Checking every level still works
+
+```bash
+nvim --headless --clean --cmd "set rtp+=." -l tests/verify.lua
+```
+
+This plays every level's par solution, checks that it wins in exactly par
+keys, and opens every menu. Add level ids (`... verify.lua 3-2 4-1`) to test only those.

@@ -1,0 +1,52 @@
+return {
+  name = "VISUAL MODE",
+  cheats = {
+    { "v", "select characters" },
+    { "V", "select whole lines" },
+    { "Ctrl-v", "select a rectangle (block)" },
+    { "d y c", "delete / yank / change the selection" },
+    { "> <", "indent / unindent the selection" },
+    { "o", "jump to the other end of the selection" },
+    { "gv", "reselect the last selection" },
+  },
+  levels = {
+    {
+      name = "Line Selector",
+      kind = "edit",
+      goal = {
+        "V selects lines. Move with j to grow the selection, then act on it:",
+        "d deletes it, > indents it.",
+      },
+      keys = { { "V", "select lines" }, { "d", "delete selection" }, { ">", "indent selection" } },
+      forbid = { "dd" },
+      start = { "keep", "junk 1", "junk 2", "junk 3", "keep too", "indent me", "and me" },
+      target = { "keep", "keep too", "    indent me", "    and me" },
+      solution = { "j", "Vjjd", "j", "Vj>" },
+      tip = "In Visual mode, you SEE what you're about to change. Great when you're not sure of the motion.",
+    },
+    {
+      name = "Character Selector",
+      kind = "edit",
+      goal = "v selects characters. Select the extra words, then d (delete) or c (change).",
+      keys = { { "v", "select characters" }, { "c", "change the selection" } },
+      start = { "Remove these three words but keep this.", "Change from here to there please." },
+      target = { "Remove but keep this.", "Change it please." },
+      cursor = { 1, "these" },
+      solution = { "v3eld", "j", "v4ecit<Esc>" },
+      tip = "Every motion works in Visual mode: v$ selects to the end of the line, vip a paragraph...",
+    },
+    {
+      name = "Block Party",
+      kind = "edit",
+      goal = {
+        "Ctrl-v selects a rectangle. Delete the x column in one go,",
+        "then add // to the start of 3 lines: Ctrl-v, 2j, I// , Esc.",
+      },
+      keys = { { "Ctrl-v", "block select" }, { "I (in block)", "type at the start of every line" } },
+      start = { "x apple", "x banana", "x cherry", "x date", "", "one", "two", "three" },
+      target = { "apple", "banana", "cherry", "date", "", "// one", "// two", "// three" },
+      solution = { "<C-v>3jld", "5j", "<C-v>2jI// <Esc>" },
+      tip = "The text appears on the other lines only after you press Esc. A$ in block mode appends to all lines.",
+    },
+  },
+}

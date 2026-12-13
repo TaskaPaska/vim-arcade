@@ -1,0 +1,53 @@
+return {
+  name = "COUNTS",
+  cheats = {
+    { "5j", "move down 5 lines (any motion takes a count)" },
+    { "3w", "jump 3 words" },
+    { "3dd", "delete 3 lines" },
+    { "d2w", "delete 2 words" },
+    { "4x", "delete 4 characters" },
+  },
+  levels = {
+    {
+      name = "Speed Maze",
+      kind = "maze",
+      dash = true,
+      goal = {
+        "Long corridors! Put a number before a move to repeat it: 10l walks 10 steps.",
+        "The relative line numbers on the left tell you how far up or down to go.",
+      },
+      keys = { { "10l", "move right 10 times" }, { "2j", "move down 2 lines" } },
+      maze = {
+        "#########################",
+        "#S          #           #",
+        "########### # ######### #",
+        "#           # #         #",
+        "# ########### # #########",
+        "#             #        *#",
+        "#########################",
+      },
+      solution = { "10l", "2j", "10h", "2j", "12l", "4k", "10l", "2j", "8h", "2j", "8l" },
+      tip = "Counts + relative line numbers = jump anywhere on screen in 2-3 keys. Turn them on with :set rnu",
+    },
+    {
+      name = "Line Eraser",
+      kind = "edit",
+      goal = "Delete all the junk lines. Count them, then use 3dd style deletes.",
+      keys = { { "3dd", "delete 3 lines at once" } },
+      start = { "keep 1", "junk", "junk", "junk", "keep 2", "junk", "junk", "keep 3", "junk", "junk", "junk", "junk", "keep 4" },
+      target = { "keep 1", "keep 2", "keep 3", "keep 4" },
+      solution = { "j", "3dd", "j", "2dd", "j", "4dd" },
+      tip = "d3j does the same as 4dd: delete this line and 3 below.",
+    },
+    {
+      name = "Count Everything",
+      kind = "edit",
+      goal = "Counts work with x and with operators too: d2w deletes two words.",
+      keys = { { "d2w", "delete 2 words" }, { "5x", "delete 5 characters" } },
+      start = { "delete the the the extra words here", "xxxxxkeep this" },
+      target = { "delete the extra words here", "keep this" },
+      solution = { "w", "d2w", "j", "0", "5x" },
+      tip = "Read commands like sentences: d2w = delete two words. c3e = change three word-ends.",
+    },
+  },
+}
