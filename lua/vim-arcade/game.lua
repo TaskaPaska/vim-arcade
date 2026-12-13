@@ -193,6 +193,10 @@ function M.start(id)
     once = true,
     callback = function()
       if s.done then
+        -- :q while looking at a cleared level = go on to the results
+        if s.show_results and not ui.closing then
+          s.show_results()
+        end
         return
       end
       if ui.closing then -- another arcade screen replaced this level
@@ -250,6 +254,8 @@ function M.flash(s, msg)
 end
 
 --- End the level. success = cleared; reason = why it failed.
+--- A cleared level stays on screen (read-only) until you press Enter, so you
+--- can look at what you did. Then the results screen opens.
 function M.finish(s, success, reason)
   if s.done then
     return
@@ -258,11 +264,41 @@ function M.finish(s, success, reason)
   vim.on_key(nil, key_ns)
   local new_best = success and progress.record(s.level.id, s.keys)
   s.result = { success = success, keys = s.keys, reason = reason }
+
+  s.show_results = function()
+    if s.shown then
+      return
+    end
+    s.shown = true
+    vim.schedule(function()
+      if vim.fn.mode() ~= "n" then
+        vim.cmd.stopinsert()
+      end
+      require("vim-arcade.menu").results(s, new_best)
+    end)
+  end
+
+  if not success or not vim.api.nvim_win_is_valid(s.win) then
+    s.show_results() -- failed, or the window is gone (file levels end with :wq)
+    return
+  end
+
   vim.schedule(function()
+    if not vim.api.nvim_win_is_valid(s.win) then
+      return s.show_results()
+    end
     if vim.fn.mode() ~= "n" then
       vim.cmd.stopinsert()
     end
-    require("vim-arcade.menu").results(s, new_best)
+    vim.bo[s.buf].modifiable = false -- look, don't touch
+    local star = s.keys <= s.par and "  ★" or ""
+    vim.api.nvim_win_set_config(s.win, {
+      title = { { " STAGE CLEAR!" .. star .. " ", "VimArcadeGoal" } },
+      title_pos = "center",
+      footer = { { (" %d keys (par %d)   Enter: continue   F5: retry "):format(s.keys, s.par), "VimArcadeOk" } },
+      footer_pos = "center",
+    })
+    ui.map(s.buf, "<CR>", s.show_results)
   end)
 end
 
