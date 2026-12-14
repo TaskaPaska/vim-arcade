@@ -23,6 +23,10 @@ local function setup_highlights()
   hl("VimArcadePlayer", { fg = "#000000", bg = "#39ff14", bold = true })
   hl("VimArcadeTarget", { fg = "#000000", bg = "#ffd23f", bold = true })
   hl("VimArcadeSelect", { fg = "#000000", bg = "#38e8ff", bold = true })
+  hl("VimArcadeFrame", { fg = "#ff4fd8" })
+  hl("VimArcadeStar", { fg = "#4a90b8" })
+  hl("VimArcadeDust", { fg = "#5a5a80" })
+  hl("VimArcadeBackdrop", { link = "Normal" })
 end
 
 --- :VimArcade            -> title screen

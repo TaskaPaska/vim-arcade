@@ -246,6 +246,7 @@ function M.cheatsheet()
   })
   vim.wo[win].cursorline = true
   vim.wo[win].winhighlight = "CursorLine:VimArcadeSelect"
+  ui.decorate()
   ui.map(buf, "q", function()
     vim.schedule(M.title)
   end)

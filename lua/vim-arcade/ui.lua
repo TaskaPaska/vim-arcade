@@ -64,6 +64,38 @@ function M.open(buf, opts)
   return win
 end
 
+--- Draw the decorated backdrop (frame, binary stars, dust) behind every
+--- arcade window that is open right now. See decor.lua.
+function M.decorate()
+  if vim.g.vim_arcade_decor == false then
+    return
+  end
+  local box = nil
+  for _, win in ipairs(open_wins) do
+    if vim.api.nvim_win_is_valid(win) then
+      local c = vim.api.nvim_win_get_config(win)
+      local r0, c0 = c.row, c.col
+      local r1, c1 = c.row + c.height + 1, c.col + c.width + 1 -- + border
+      box = box and { math.min(box[1], r0), math.min(box[2], c0), math.max(box[3], r1), math.max(box[4], c1) }
+        or { r0, c0, r1, c1 }
+    end
+  end
+  if not box then
+    return
+  end
+  local width, height = vim.o.columns, vim.o.lines - vim.o.cmdheight
+  local lines, hls = require("vim-arcade.decor").render(width, height, box)
+  local buf = M.make_buffer(lines)
+  for _, h in ipairs(hls) do
+    vim.api.nvim_buf_set_extmark(buf, M.ns, h[1], h[2], { end_col = h[3], hl_group = h[4] })
+  end
+  local win = M.open(buf, {
+    row = 0, col = 0, width = width, height = height,
+    border = "none", focus = false, zindex = 1,
+  })
+  vim.wo[win].winhighlight = "Normal:VimArcadeBackdrop,NormalFloat:VimArcadeBackdrop"
+end
+
 --- Open one window centred on the screen.
 function M.open_centered(buf, opts)
   opts.width = math.min(opts.width, vim.o.columns - 4)
@@ -153,6 +185,7 @@ function M.menu(spec)
   })
   vim.wo[win].cursorline = true
   vim.wo[win].winhighlight = "CursorLine:VimArcadeSelect"
+  M.decorate()
 
   for row, group in pairs(spec.header_hl or {}) do
     M.hl_line(buf, row - 1, group)

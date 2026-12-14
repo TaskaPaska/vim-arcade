@@ -150,6 +150,7 @@ function M.start(id)
     end
   end
 
+  ui.decorate()
   vim.api.nvim_set_current_win(s.win)
   vim.api.nvim_win_set_cursor(s.win, spec.cursor or { 1, 0 })
 
